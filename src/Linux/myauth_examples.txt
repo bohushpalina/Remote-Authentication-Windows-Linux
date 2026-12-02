@@ -1,0 +1,27 @@
+ Конфиг 1: обычная проверка пароля 
+auth     required   pam_unix.so
+account  required   pam_unix.so
+Ожидание: верный пароль - доступ разрешён, неверный - запрещён.
+
+ Конфиг 2: пускать всех 
+auth     required   pam_permit.so
+account  required   pam_permit.so
+Ожидание: доступ разрешён при ЛЮБОМ пароле (пароль даже не спрашивают).
+
+ Конфиг 3: никого не пускать 
+auth     required   pam_deny.so
+account  required   pam_permit.so
+Ожидание: доступ всегда запрещён, даже при верном пароле.
+
+ Конфиг 4: sufficient ПЕРЕД проверкой пароля 
+auth     sufficient pam_permit.so
+auth     required   pam_unix.so
+account  required   pam_permit.so
+Ожидание: доступ разрешён при любом пароле: sufficient завершает стек успехом сразу.
+
+ Конфиг 5: тот же набор, но порядок обратный 
+auth     required   pam_unix.so
+auth     sufficient pam_permit.so
+account  required   pam_permit.so
+Ожидание: при неверном пароле доступ ЗАПРЕЩЁН: required уже провалился, и
+sufficient это не отменяет. Порядок строк меняет политику без изменения программы.
